@@ -48,8 +48,13 @@ class SleepAnalysisTest {
         assertEquals(31L, SLEEPLESS.apply(List.of(session(23, 31), session(23 + 32 * 24, 31 + 32 * 24))));
     }
 
+    @Test void combinesFragmentsBeforeClassification() {
+        List<SleepingSession> sessions = List.of(session(21, 25), session(27, 34));
+        assertEquals(Chronotype.PIGEON, TYPE.apply(sessions));
+    }
+
     @Test void splitNightCountsOnce() {
-        var sessions = List.of(session(21, 25), session(27, 30), session(72, 82));
+        List<SleepingSession> sessions = List.of(session(21, 25), session(27, 30), session(72, 82));
         assertEquals(1L, SLEEPLESS.apply(sessions));
         assertEquals(Chronotype.PIGEON, TYPE.apply(sessions));
     }
@@ -67,7 +72,7 @@ class SleepAnalysisTest {
     }
 
     @Test void readsLog(@TempDir Path dir) throws IOException {
-        var file = Files.writeString(dir.resolve("log"), "\n31.12.25 23:00;01.01.26 07:01;BAD \n");
+        Path file = Files.writeString(dir.resolve("log"), "\n31.12.25 23:00;01.01.26 07:01;BAD \n");
         assertEquals(List.of(sample.get(1)), SleepLog.read(file));
     }
 
@@ -75,8 +80,8 @@ class SleepAnalysisTest {
     @ValueSource(strings = {"31.02.25 00:00;01.03.25 06:00;GOOD", "x;y",
             "01.03.25 01:00;01.03.25 00:00;BAD", "01.03.25 01:00;01.03.25 02:00;UNKNOWN"})
     void reportsLineNumber(String invalid, @TempDir Path dir) throws IOException {
-        var file = Files.writeString(dir.resolve("log"), "\n" + invalid);
-        var error = assertThrows(IllegalArgumentException.class, () -> SleepLog.read(file));
+        Path file = Files.writeString(dir.resolve("log"), "\n" + invalid);
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class, () -> SleepLog.read(file));
         assertTrue(error.getMessage().contains("Строка 2"));
     }
 }

@@ -33,8 +33,7 @@ final class Nights {
     private static Map<LocalDate, SleepWindow> byNight(List<SleepingSession> sessions) {
         return sessions.stream().flatMap(session -> session.start().toLocalDate()
                         .datesUntil(session.end().toLocalDate().plusDays(1))
-                        .filter(date -> session.start().isBefore(date.atTime(6, 0))
-                                && session.end().isAfter(date.atStartOfDay()))
+                        .filter(session::overlapsNight)
                         .map(date -> Map.entry(date, new SleepWindow(session.start(), session.end()))))
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, SleepWindow::combine));
     }
